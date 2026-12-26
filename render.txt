@@ -82,7 +82,7 @@ task: [retry] for i in 1 2 3 4 5; do
 done; exit $rc
 
 task: [prepare] xz -dkf /work/.run/tl/tlpkg/texlive.tlpdb.xz
-task: [prepare] cd /work/.run/tl/tlpkg && shasum -a 512 -c texlive.tlpdb.sha512 && gpgv --status-fd 1 --keyring gpg/pubring.gpg texlive.tlpdb.sha512.asc texlive.tlpdb.sha512 | awk -v k=C78B82D8C79512F79CC0D7C80D5E5D9106BAB6BC '/^\[GNUPG:\] GOODSIG /{g=1} /^\[GNUPG:\] VALIDSIG / && $NF == k {v=1} END{exit !(g&&v)}'
+task: [prepare] cd /work/.run/tl/tlpkg && shasum -a 512 -c texlive.tlpdb.sha512 && gpgv --status-fd 1 --keyring gpg/pubring.gpg texlive.tlpdb.sha512.asc texlive.tlpdb.sha512 | awk -v k= '/^\[GNUPG:\] GOODSIG /{g=1} /^\[GNUPG:\] VALIDSIG / && $NF == k {v=1} END{exit !(g&&v)}'
 task: [fetch] find /work/staging -mindepth 1 -delete
 task: [fetch] cut -f1  > /work/.run/files.txt
 task: [retry] for i in 1 2 3 4 5; do
@@ -92,7 +92,7 @@ task: [retry] for i in 1 2 3 4 5; do
   s=$((15 * 2 ** i + RANDOM % (2 * 15 + 1))); echo "rsync exit $rc, retry $i in ${s}s" >&2; sleep $s
 done; exit $rc
 
-task: [verify] cd /work/staging && cut -f1  | grep -E '^systems/texlive/tlnet/(tlpkg/texlive\.tlpdb|[^/]+)\.sha512$' | while IFS= read -r f; do (cd "$(dirname "$f")" && f=$(basename "$f") && shasum -a 512 -c "$f" && gpgv --status-fd 1 --keyring /work/.run/tl/tlpkg/gpg/pubring.gpg "$f.asc" "$f" | awk -v k=C78B82D8C79512F79CC0D7C80D5E5D9106BAB6BC '/^\[GNUPG:\] GOODSIG /{g=1} /^\[GNUPG:\] VALIDSIG / && $NF == k {v=1} END{exit !(g&&v)}') || exit 1; done
+task: [verify] cd /work/staging && cut -f1  | grep -E '^systems/texlive/tlnet/(tlpkg/texlive\.tlpdb|[^/]+)\.sha512$' | while IFS= read -r f; do (cd "$(dirname "$f")" && f=$(basename "$f") && shasum -a 512 -c "$f" && gpgv --status-fd 1 --keyring /work/.run/tl/tlpkg/gpg/pubring.gpg "$f.asc" "$f" | awk -v k= '/^\[GNUPG:\] GOODSIG /{g=1} /^\[GNUPG:\] VALIDSIG / && $NF == k {v=1} END{exit !(g&&v)}') || exit 1; done
 task: [verify] cd /work/staging && { test "$(grep -c '^systems/texlive/tlnet/archive/' )" = 0 || { awk -F'\t' -v TL="systems/texlive/tlnet" 'FILENAME == ARGV[1] { if (index($1, TL "/archive/") == 1) want[$1] = 1; next }
 /^name /{split($0, a, " "); n = a[2]} /^revision /{split($0, a, " "); r = a[2]}
 /^containerchecksum /{split($0, a, " "); emit(a[2], n)}
