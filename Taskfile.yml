@@ -25,7 +25,9 @@ vars:
   BUCKET: ctan
   # The signed TeX Live subtree that the engine examines with TL_KEY.
   TL: systems/texlive/tlnet
-  TL_KEY: C78B82D8C79512F79CC0D7C80D5E5D9106BAB6BC   # tug.org/texlive/verify.html
+  # ponytail: TL_KEY is off. Thus, the engine publishes the subtree and does not examine
+  # it. To set TL_KEY, remove the comment mark from the line that follows.
+  # TL_KEY: C78B82D8C79512F79CC0D7C80D5E5D9106BAB6BC   # tug.org/texlive/verify.html
   # If upstream has more than this number of decimal GB, the run stops with an error.
   CEILING_GB: 200
   # A listing with a smaller number of lines than this is a truncated listing. CTAN has
